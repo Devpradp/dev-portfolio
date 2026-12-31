@@ -113,6 +113,11 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .post u:nth-of-type(4) { width: 55%; }
 .post .nt { height: auto; margin: 20px 0 0; }
 
+/* The long sheets end close above the title block. :where keeps the player's extra room winning. */
+:where(#about, #experience, #projects) .body { padding-bottom: 16px; }
+.item:last-of-type { padding-bottom: 0; }
+.item:last-of-type li:last-child, .box:last-of-type { margin-bottom: 0; }
+
 .block { align-self: flex-end; display: grid; grid-template-columns: repeat(4, auto); border: solid var(--line); border-width: 2px 0 0 2px; font-size: 14px; margin: 0 8px 8px 0; background: var(--blue); }
 .block span { padding: 7px 14px; border-left: 1px solid #cfe2f780; }
 .block span:first-child { border: 0; }
