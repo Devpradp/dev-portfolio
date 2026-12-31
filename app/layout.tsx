@@ -20,6 +20,8 @@ const body = Barlow({
 export const metadata: Metadata = {
   title: profile.pageTitle,
   description: profile.description,
+  openGraph: { title: profile.pageTitle, description: profile.description, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
