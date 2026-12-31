@@ -113,6 +113,11 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .post u:nth-of-type(4) { width: 55%; }
 .post .nt { height: auto; margin: 20px 0 0; }
 
+/* The long sheets end close above the title block. :where keeps the player's extra room winning. */
+:where(#about, #experience, #projects) .body { padding-bottom: 16px; }
+.item:last-of-type { padding-bottom: 0; }
+.item:last-of-type li:last-child, .box:last-of-type { margin-bottom: 0; }
+
 .block { align-self: flex-end; display: grid; grid-template-columns: repeat(4, auto); border: solid var(--line); border-width: 2px 0 0 2px; font-size: 14px; margin: 0 8px 8px 0; background: var(--blue); }
 .block span { padding: 7px 14px; border-left: 1px solid #cfe2f780; }
 .block span:first-child { border: 0; }
@@ -128,7 +133,7 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .ink .y { stroke: #ffe08a; stroke-width: 2; }
 .ink .f { stroke-width: 1.1; opacity: .6; }
 .ink .d { stroke-dasharray: 9 7; }
-.ink.go path:not(.d) { stroke-dasharray: 1; animation: ink .75s ease-out both; animation-delay: var(--t); }
+.ink.drawing path:not(.d) { stroke-dasharray: 1; animation: ink .75s ease-out both; animation-delay: var(--t); }
 @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @container (max-width: 700px) {
@@ -177,16 +182,21 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 :where(.js) .everywhere { display: none; }
 
 /* ---------- record player ---------- */
-#song { position: fixed; z-index: 4; right: clamp(12px, 3vw, 40px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(380px, calc(100vw - 24px)); padding: 10px; border-radius: 16px; background: #17100bf2; box-shadow: 0 14px 40px #000b; display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; align-items: center; transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
+#song { position: fixed; z-index: 4; right: clamp(12px, 3vw, 40px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(380px, calc(100vw - 24px)); padding: 12px 12px 10px 14px; border-radius: 16px; background: #17100bf2; box-shadow: 0 14px 40px #000b; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
 #song.on { transform: none; visibility: visible; }
-#song iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
-#song div { min-height: 80px; }
+#song.small { width: min(360px, calc(100vw - 24px)); }
+#song.small b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #song p { margin: 0; font-size: 15px; }
 #song b { display: block; font: 400 22px/1.15 var(--hand); }
-#song a { font-weight: 600; }
-#song button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #3a281a; cursor: pointer; font-size: 20px; line-height: 1; }
+#song .wide { grid-column: 1 / -1; }
+#song div { display: flex; align-items: center; gap: 10px; }
+#song input { flex: 1; height: 44px; accent-color: var(--paper); cursor: pointer; }
+#song span { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#song a { justify-self: start; font-size: 14px; font-weight: 600; }
+#song button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #3a281a; cursor: pointer; font-size: 20px; line-height: 1; }
 #song button:hover { background: #5a3e28; }
-.bench[data-playing] :is(.sheet .body, .travel) { padding-bottom: 150px; }
+.bench[data-playing] :is(.sheet .body, .travel) { padding-bottom: 190px; }
+.bench:has(#song.small) :is(.sheet .body, .travel) { padding-bottom: 90px; }
 
 /* ---------- the workbench ---------- */
 /* .js is set in app/layout.tsx. Not @media (scripting): Safari before 17 ignores it. */

@@ -126,7 +126,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
       const box = shown && document.getElementById(shown);
       if (e.key !== "Tab" || !box) return;
       // the record player sits over the sheet, so it belongs in the same loop
-      const items = [...box.querySelectorAll<HTMLElement>("button, a[href]"), ...document.querySelectorAll<HTMLElement>("#song.on :is(button, a)")].filter(
+      const items = [...box.querySelectorAll<HTMLElement>("button, a[href]"), ...document.querySelectorAll<HTMLElement>("#song.on :is(button, input, a)")].filter(
         (el) => el.getClientRects().length > 0,
       );
       const first = items[0];
@@ -135,7 +135,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
       if (e.shiftKey && (active === first || active === box)) {
         e.preventDefault();
         last?.focus();
-      } else if (!e.shiftKey && (active === last || !box.contains(active))) {
+      } else if (!e.shiftKey && (active === last || (!box.contains(active) && !items.includes(active as HTMLElement)))) {
         e.preventDefault();
         first?.focus();
       }
@@ -265,7 +265,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
 
         {children}
         <Travels hydrated={hydrated} view={view} bench={bench} pins={pins} onPick={() => sound.fx("clink")} />
-        <RecordPlayer on={record} onPlaying={setPlaying} onClose={stopRecord} />
+        <RecordPlayer on={record} muted={!soundOn} onPlaying={setPlaying} onClose={stopRecord} />
       </main>
     </BenchContext.Provider>
   );

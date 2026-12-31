@@ -22,7 +22,13 @@ export const ui = {
   nowPlaying: "Now playing",
   playRecord: "Play the record",
   stopRecord: "Stop the record",
-  songFallback: "Open the song on Spotify",
+  play: "Play",
+  pause: "Pause",
+  seek: "Seek",
+  songLink: "Open on Spotify",
+  songFailed: "The song didn’t load.",
+  minimizePlayer: "Minimize the player",
+  expandPlayer: "Show the full player",
 };
 
 export const tips = {

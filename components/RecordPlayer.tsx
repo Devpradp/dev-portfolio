@@ -4,116 +4,115 @@ import { useEffect, useRef, useState } from "react";
 import { ui } from "@/content/bench";
 import { song } from "@/content/profile";
 
-/* the parts of Spotify's iFrame API used here */
-interface Controller {
-  addListener(event: "ready", listener: () => void): void;
-  addListener(event: "playback_update", listener: (e: { data: { isPaused: boolean; isBuffering: boolean } }) => void): void;
-  play(): void;
-  destroy(): void;
-}
-interface IFrameAPI {
-  createController(
-    element: HTMLElement,
-    options: { uri: string; width: string; height: number },
-    callback: (controller: Controller) => void,
-  ): void;
-}
-declare global {
-  interface Window {
-    onSpotifyIframeApiReady?: (api: IFrameAPI) => void;
-  }
-}
-
-let loading: Promise<IFrameAPI> | null = null;
-
-/** Loaded the first time the record is played, never before. */
-function loadSpotify() {
-  loading ??= new Promise<IFrameAPI>((resolve, reject) => {
-    const script = document.createElement("script");
-    const fail = () => {
-      loading = null;
-      script.remove();
-      reject(new Error("Spotify’s player didn’t load"));
-    };
-    const timer = setTimeout(fail, 8000);
-    window.onSpotifyIframeApiReady = (api) => {
-      clearTimeout(timer);
-      resolve(api);
-    };
-    script.src = "https://open.spotify.com/embed/iframe-api/v1";
-    script.async = true;
-    script.onerror = () => {
-      clearTimeout(timer);
-      fail();
-    };
-    document.body.append(script);
-  });
-  return loading;
-}
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 interface Props {
-  /** The record is on the player: show Spotify. */
+  /** The record is on the player: show the controls and play. */
   on: boolean;
+  /** The bench's sound switch, which silences the song too. */
+  muted: boolean;
   onPlaying: (playing: boolean) => void;
   onClose: () => void;
 }
 
-export default function RecordPlayer({ on, onPlaying, onClose }: Props) {
-  const host = useRef<HTMLDivElement>(null);
+export default function RecordPlayer({ on, muted, onPlaying, onClose }: Props) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [paused, setPaused] = useState(true);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
   const [failed, setFailed] = useState(false);
+  // kept while the page is open, so it comes back the size the visitor left it
+  const [small, setSmall] = useState(false);
 
   useEffect(() => {
-    const box = host.current;
-    if (!on || !box) return;
-    let gone = false;
-    let controller: Controller | null = null;
+    const player = audio.current;
+    if (!on || !player) return;
+    // every time the record goes on, the needle drops at the start
+    if (player.error) player.load();
+    player.currentTime = 0;
+    // if the browser refuses to start it, the play button is there
+    player.play().catch(() => {});
+    return () => player.pause();
+  }, [on]);
 
-    loadSpotify().then(
-      (api) => {
-        if (gone) return;
-        setFailed(false);
-        // Spotify swaps this element for its iframe
-        const slot = document.createElement("div");
-        box.replaceChildren(slot);
-        api.createController(slot, { uri: `spotify:track:${song.id}`, width: "100%", height: 80 }, (created) => {
-          if (gone) return created.destroy();
-          controller = created;
-          box.querySelector("iframe")?.setAttribute("title", `${song.title} on Spotify`);
-          created.addListener("ready", () => created.play());
-          created.addListener("playback_update", ({ data }) => {
-            if (!gone) onPlaying(!data.isPaused && !data.isBuffering);
-          });
-        });
-      },
-      () => {
-        if (!gone) setFailed(true);
-      },
-    );
+  const update = (playing: boolean) => {
+    setPaused(!playing);
+    onPlaying(playing);
+  };
+  const toggle = () => {
+    const player = audio.current;
+    if (!player) return;
+    if (player.paused) player.play().catch(() => {});
+    else player.pause();
+  };
 
-    return () => {
-      gone = true;
-      controller?.destroy();
-      box.replaceChildren();
-      onPlaying(false);
-    };
-  }, [on, onPlaying]);
+  const playButton = (
+    <button type="button" aria-label={paused ? ui.play : ui.pause} onClick={toggle}>
+      {paused ? "▶\uFE0E" : "❚❚"}
+    </button>
+  );
 
   return (
-    <section id="song" className={on ? "on" : undefined} aria-label={ui.nowPlaying}>
-      <div ref={host} hidden={failed} />
-      {failed && (
-        <p>
-          <b>{song.title}</b>
-          {song.artists}
-          <br />
-          <a href={`https://open.spotify.com/track/${song.id}`} target="_blank" rel="noopener noreferrer">
-            {ui.songFallback}
-          </a>
-        </p>
+    <section id="song" className={[on && "on", small && "small"].filter(Boolean).join(" ")} aria-label={ui.nowPlaying}>
+      <audio
+        ref={audio}
+        src={song.src}
+        preload="none"
+        muted={muted}
+        onPlaying={() => {
+          setFailed(false);
+          update(true);
+        }}
+        onWaiting={() => onPlaying(false)}
+        onPause={() => update(false)}
+        onEnded={() => update(false)}
+        onError={() => setFailed(true)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onDurationChange={(e) => setLength(e.currentTarget.duration || 0)}
+      />
+      <p>
+        <b>{song.title}</b>
+        {!small && song.artists}
+      </p>
+      <div>
+        {small && !failed && playButton}
+        <button type="button" aria-label={small ? ui.expandPlayer : ui.minimizePlayer} onClick={() => setSmall(!small)}>
+          {small ? "▴" : "–"}
+        </button>
+        <button type="button" aria-label={ui.stopRecord} onClick={onClose}>
+          ×
+        </button>
+      </div>
+      {failed ? (
+        <p className="wide">{ui.songFailed}</p>
+      ) : small ? null : (
+        <div className="wide">
+          {playButton}
+          <input
+            type="range"
+            aria-label={ui.seek}
+            aria-valuetext={`${clock(time)} / ${clock(length)}`}
+            min={0}
+            max={length || 1}
+            step={1}
+            value={time}
+            disabled={!length}
+            onChange={(e) => {
+              if (!audio.current) return;
+              audio.current.currentTime = Number(e.target.value);
+              setTime(Number(e.target.value));
+            }}
+          />
+          <span>
+            {clock(time)} / {clock(length)}
+          </span>
+        </div>
       )}
-      <button type="button" aria-label={ui.stopRecord} onClick={onClose}>
-        ×
-      </button>
+      {!small && (
+        <a className="wide" href={`https://open.spotify.com/track/${song.id}`} target="_blank" rel="noopener noreferrer">
+          {ui.songLink}
+        </a>
+      )}
     </section>
   );
 }

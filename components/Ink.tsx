@@ -27,9 +27,9 @@ export default function Ink({ active }: { active: boolean }) {
       body.classList.add("inked");
     };
 
-    svg.classList.toggle("go", !calm);
+    svg.classList.toggle("drawing", !calm);
     draw();
-    timer = window.setTimeout(() => svg.classList.remove("go"), 2000);
+    timer = window.setTimeout(() => svg.classList.remove("drawing"), 2000);
 
     let width = body.clientWidth;
     let height = body.clientHeight;

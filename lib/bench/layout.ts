@@ -16,7 +16,37 @@ function put(g: T.Object3D, x: number, z: number, r = 0, s = 1, y = 0) {
   g.userData.y = y;
 }
 
-export function arrange(world: World, tall: boolean) {
+/** The projector's lens and the slide's size, in their own coordinates. */
+const LENS = new T.Vector3(-0.22, 0.25, -0.47);
+const SLIDE = { w: 2.2, h: 1.29 };
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+/** How far right the wall is still on screen at this height, with the camera leaning fully right. */
+function wallEdge(aspect: number, y: number) {
+  const { position, target } = homeView(false, aspect);
+  const camera = new T.PerspectiveCamera(38, aspect);
+  camera.position.copy(position).x += 0.9; // the lean in scene.ts
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  const height = new T.Vector3(7, y, -3.27).project(camera).y;
+  const ray = new T.Vector3(0.98, height, 0.5).unproject(camera).sub(camera.position);
+  return camera.position.x + ray.x * ((-3.27 - camera.position.z) / ray.z);
+}
+
+/** Turns the projector to face its slide and stretches the beam between them. */
+function throwBeam({ projector, slide, beam }: World["props"]) {
+  projector.rotation.y = Math.atan2(projector.position.x - slide.position.x, projector.position.z - slide.position.z);
+  projector.updateMatrixWorld(true);
+  const lens = projector.localToWorld(LENS.clone());
+  const points = beam.geometry.getAttribute("position");
+  CORNERS.forEach(([x, y], i) => {
+    points.setXYZ(i, lens.x + x * 0.05, lens.y + y * 0.05, lens.z);
+    points.setXYZ(i + 4, slide.position.x + (x * SLIDE.w * slide.scale.x) / 2, slide.position.y + (y * SLIDE.h * slide.scale.y) / 2, slide.position.z);
+  });
+  points.needsUpdate = true;
+}
+
+export function arrange(world: World, tall: boolean, aspect: number) {
   const { sheets, room, lamp, tools, deck, props, globe, litter } = world;
   const { about, experience, projects, blog } = sheets;
   const { eye, projector, duck, mug, vise, ruler, pencil, slide } = props;
@@ -47,6 +77,7 @@ export function arrange(world: World, tall: boolean) {
     put(ruler, 9, 0);
     put(pencil, 0.1, 3.35, 0.3);
     slide.position.set(1.8, 5.6, -3.27);
+    slide.scale.setScalar(1);
     litter.bits.visible = true;
   } else {
     put(about, -3.0, -0.75, 0.1, 1, 0.02);
@@ -61,14 +92,21 @@ export function arrange(world: World, tall: boolean) {
     globe.tag.position.set(5.0, 2.31, -2.18);
     globe.tag.rotation.set(0, 0, 0);
     put(eye, -4.1, 1.75, 0.3);
-    put(projector, 5.2, 1.75, -0.12);
+    put(projector, 5.2, 1.75);
     put(duck, -5.5, 2.1, 0.6, 0.88);
     put(mug, -5.35, 0.35, 0.4);
     vise.visible = false;
     put(ruler, 0.85, 2.5, 0.12, 0.7, 0.1);
     put(pencil, -1.2, 0.25, 0.25, 1, 0.1);
-    slide.position.set(4.6, 5.0, -3.27);
+    // on the bare wall past the shelf, as wide as the screen leaves room for
+    const width = T.MathUtils.clamp(wallEdge(aspect, 1.15) - 5.9, 0.7, 1.6);
+    slide.scale.setScalar(width / SLIDE.w);
+    slide.position.set(5.9 + width / 2, 1.15, -3.27);
   }
+
+  // phones keep the slide high on the wall, where a beam would cross the whole bench
+  props.beam.visible = !tall;
+  if (!tall) throwBeam(props);
 
   const xs = tall ? [-2.62, -1.4, -0.2, 1.05, 2.5] : [-3.3, -1.95, -0.3, 1.02, 3.2];
   const scale = tall ? 0.74 : 1.08;
