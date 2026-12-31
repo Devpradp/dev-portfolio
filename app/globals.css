@@ -28,8 +28,9 @@ button, a { font: inherit; color: inherit; }
 .masthead p { margin: 4px 0 0; font-size: 16px; }
 .menu { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 20px; }
 .menu nav, .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.menu a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1.5px solid #d8c6a080; border-radius: 22px; background: #1d1611; text-decoration: none; font-weight: 500; }
-.menu a:hover { background: #4a3221; }
+.menu nav button { cursor: pointer; }
+.menu a, .menu nav button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1.5px solid #d8c6a080; border-radius: 22px; background: #1d1611; text-decoration: none; font-weight: 500; }
+.menu a:hover, .menu nav button:hover { background: #4a3221; }
 .shade, .grain, .tip { display: none; }
 
 /* ---------- blueprint sheets ---------- */
@@ -177,6 +178,18 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
   .everywhere { display: none; }
 }
 
+/* ---------- record player ---------- */
+#song { position: fixed; z-index: 4; right: clamp(12px, 3vw, 40px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(380px, calc(100vw - 24px)); padding: 10px; border-radius: 16px; background: #17100bf2; box-shadow: 0 14px 40px #000b; display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; align-items: center; transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
+#song.on { transform: none; visibility: visible; }
+#song iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
+#song div { min-height: 80px; }
+#song p { margin: 0; font-size: 15px; }
+#song b { display: block; font: 400 22px/1.15 var(--hand); }
+#song a { font-weight: 600; }
+#song button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #3a281a; cursor: pointer; font-size: 20px; line-height: 1; }
+#song button:hover { background: #5a3e28; }
+.bench[data-playing] :is(.sheet .body, .travel) { padding-bottom: 150px; }
+
 /* ---------- the workbench ---------- */
 @media (scripting: enabled) {
   .bench:not([data-flat]) { position: fixed; inset: 0; overflow: hidden; }
@@ -199,8 +212,8 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 
   /* once it has: the sheet buttons are for keyboard and screen readers, shown on focus */
   .bench[data-ready] .menu { display: contents; }
-  .bench[data-ready] .menu nav a { position: fixed; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .bench[data-ready] .menu nav a:focus-visible { width: auto; height: auto; padding: 0 16px; clip-path: none; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
+  .bench[data-ready] .menu nav :is(a, button) { position: fixed; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .bench[data-ready] .menu nav :is(a, button):focus-visible { width: auto; height: auto; padding: 0 16px; clip-path: none; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
   /* and the links sit invisibly over their tools */
   .bench[data-ready] .links { display: contents; }
   .bench[data-ready] .links a { position: fixed; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; }

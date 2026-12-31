@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { BenchContext } from "./bench-context";
 import Travels from "./Travels";
+import RecordPlayer from "./RecordPlayer";
 import { useView } from "./useView";
 import type { StageProps } from "./BenchStage";
 import { createSound } from "@/lib/bench/sound";
@@ -56,7 +57,19 @@ export default function Workbench({ children }: { children: ReactNode }) {
     setReady(true);
     readyRef.current = true;
   }, []);
-  const onRecord = useCallback(() => {}, []);
+  const [record, setRecord] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const onRecord = useCallback(() => setRecord((on) => !on), []);
+  const stopRecord = useCallback(() => {
+    // closing the player must not strand keyboard focus inside it
+    if (document.getElementById("song")?.contains(document.activeElement)) {
+      document.querySelector<HTMLElement>("[data-record]")?.focus({ preventScroll: true });
+    }
+    setRecord(false);
+  }, []);
+  useEffect(() => {
+    bench?.setPlaying(playing);
+  }, [bench, playing]);
 
   /* the overlay appears once the camera has flown there */
   useEffect(() => {
@@ -97,7 +110,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
       if (e.key === "Escape") return close();
       const box = shown && document.getElementById(shown);
       if (e.key !== "Tab" || !box) return;
-      const items = [...box.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => el.offsetParent);
+      // the record player sits over the sheet, so it belongs in the same loop
+      const items = [...box.querySelectorAll<HTMLElement>("button, a[href]"), ...document.querySelectorAll<HTMLElement>("#song.on :is(button, a)")].filter(
+        (el) => el.checkVisibility(),
+      );
       const first = items[0];
       const last = items[items.length - 1];
       const active = document.activeElement;
@@ -128,6 +144,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
     e.preventDefault();
     open(id);
   };
+  /* lift the object for keyboard focus only: focus handed back after a click shouldn't */
+  const highlight = (target: Parameters<Bench["highlight"]>[0]) => (e: FocusEvent<HTMLElement>) => {
+    if (e.currentTarget.matches(":focus-visible")) bench?.highlight(target);
+  };
   const navItems = [...sheets.map((s) => ({ id: s.id, label: s.title })), { id: "travel" as const, label: ui.travelsTitle }];
 
   return (
@@ -138,6 +158,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
         data-flat={flat || undefined}
         data-ready={ready || undefined}
         data-zoomed={(!flat && view !== null) || undefined}
+        data-playing={record || undefined}
       >
         {hydrated && !flat && (
           <BenchStage
@@ -187,12 +208,23 @@ export default function Workbench({ children }: { children: ReactNode }) {
                 href={`#${item.id}`}
                 data-open={item.id}
                 onClick={openFromNav(item.id)}
-                onFocus={() => bench?.highlight(item.id)}
+                onFocus={highlight(item.id)}
                 onBlur={() => bench?.highlight(null)}
               >
                 {item.label}
               </a>
             ))}
+            {hydrated && (
+              <button
+                type="button"
+                data-record=""
+                onClick={onRecord}
+                onFocus={highlight("deck")}
+                onBlur={() => bench?.highlight(null)}
+              >
+                {record ? ui.stopRecord : ui.playRecord}
+              </button>
+            )}
           </nav>
           <div className="links">
             {links.map((link) => {
@@ -218,6 +250,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
 
         {children}
         <Travels hydrated={hydrated} view={view} bench={bench} pins={pins} onPick={() => sound.fx("clink")} />
+        <RecordPlayer on={record} onPlaying={setPlaying} onClose={stopRecord} />
       </main>
     </BenchContext.Provider>
   );
