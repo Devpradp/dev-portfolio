@@ -1,25 +1,27 @@
-import Nav from "@/components/Nav";
-import Hero from "@/components/Hero";
-import Experience from "@/components/Experience";
-import Projects from "@/components/Projects";
-import Skills from "@/components/Skills";
-import Footer from "@/components/Footer";
-import SideTrees from "@/components/SideTrees";
+import About from "@/components/sheets/About";
+import Experience from "@/components/sheets/Experience";
+import Projects from "@/components/sheets/Projects";
+import Blog from "@/components/sheets/Blog";
+import { links, profile } from "@/content/profile";
 
 export default function Home() {
   return (
-    <>
-      {/* Fixed gutter trees — z-0 behind content, wide screens only */}
-      <SideTrees />
-      <Nav />
-      {/* relative z-10 ensures the content column always paints above the z-0 trees */}
-      <div className="relative z-10">
-        <Hero />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Footer />
-      </div>
-    </>
+    <main>
+      <header className="masthead">
+        <h1>{profile.name}</h1>
+        <p>{profile.tagline}</p>
+      </header>
+      <nav className="links">
+        {links.map((l) => (
+          <a key={l.id} href={l.href}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+      <About />
+      <Experience />
+      <Projects />
+      <Blog />
+    </main>
   );
 }

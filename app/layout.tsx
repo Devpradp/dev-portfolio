@@ -1,38 +1,31 @@
 import type { Metadata } from "next";
-import { Archivo, Space_Grotesk } from "next/font/google";
+import { Architects_Daughter, Barlow } from "next/font/google";
+import { profile } from "@/content/profile";
 import "./globals.css";
 
-const archivo = Archivo({
+const hand = Architects_Daughter({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
-  variable: "--font-archivo",
+  weight: "400",
+  variable: "--font-hand",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const body = Barlow({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600"],
+  variable: "--font-body",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Dev Pradeep — Software Engineer",
-  description:
-    "Portfolio of Dev Pradeep, Software Engineer. Building AI-powered systems and full-stack products.",
+  title: profile.pageTitle,
+  description: profile.description,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${spaceGrotesk.variable}`}
-    >
-      <body className="bg-slate-50 font-body antialiased">{children}</body>
+    <html lang="en" className={`${hand.variable} ${body.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
