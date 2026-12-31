@@ -26,7 +26,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${hand.variable} ${body.variable}`}>
+    // the script adds a class React didn't render, hence suppressHydrationWarning
+    <html lang="en" className={`${hand.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+      </head>
       <body>{children}</body>
     </html>
   );

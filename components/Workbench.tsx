@@ -70,6 +70,9 @@ export default function Workbench({ children }: { children: ReactNode }) {
   useEffect(() => {
     bench?.setPlaying(playing);
   }, [bench, playing]);
+  useEffect(() => {
+    bench?.setRecordOpen(record);
+  }, [bench, record]);
 
   /* the overlay appears once the camera has flown there */
   useEffect(() => {
@@ -89,6 +92,11 @@ export default function Workbench({ children }: { children: ReactNode }) {
   useEffect(() => {
     bench?.setCovered(shown !== null && shown !== "travel");
   }, [bench, shown, view]);
+
+  // falling back to the flat page changes the layout, so go to where the visitor was
+  useEffect(() => {
+    if (flat && view) document.getElementById(view)?.scrollIntoView();
+  }, [flat, view]);
 
   /* focus goes into what opened, and back to its button afterwards */
   const previous = useRef<View>(null);
@@ -112,7 +120,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
       if (e.key !== "Tab" || !box) return;
       // the record player sits over the sheet, so it belongs in the same loop
       const items = [...box.querySelectorAll<HTMLElement>("button, a[href]"), ...document.querySelectorAll<HTMLElement>("#song.on :is(button, a)")].filter(
-        (el) => el.checkVisibility(),
+        (el) => el.getClientRects().length > 0,
       );
       const first = items[0];
       const last = items[items.length - 1];

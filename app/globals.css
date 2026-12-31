@@ -174,9 +174,7 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .lightbox figcaption { font: 22px/54px var(--hand); text-align: center; }
 .lightbox nav { display: flex; justify-content: center; gap: 8px; }
 
-@media (scripting: enabled) {
-  .everywhere { display: none; }
-}
+:where(.js) .everywhere { display: none; }
 
 /* ---------- record player ---------- */
 #song { position: fixed; z-index: 4; right: clamp(12px, 3vw, 40px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(380px, calc(100vw - 24px)); padding: 10px; border-radius: 16px; background: #17100bf2; box-shadow: 0 14px 40px #000b; display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; align-items: center; transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
@@ -191,52 +189,51 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .bench[data-playing] :is(.sheet .body, .travel) { padding-bottom: 150px; }
 
 /* ---------- the workbench ---------- */
-@media (scripting: enabled) {
-  .bench:not([data-flat]) { position: fixed; inset: 0; overflow: hidden; }
-  .bench:not([data-flat]) .stage { position: fixed; inset: 0; opacity: 0; transition: opacity .5s; }
-  .bench[data-ready] .stage { opacity: 1; }
-  .stage canvas { width: 100%; height: 100%; display: block; touch-action: manipulation; }
-  .bench:not([data-flat]) .shade { display: block; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 45% 55%, transparent 55%, #0a0604b0 100%); }
-  .bench:not([data-flat]) .grain { display: block; position: fixed; inset: 0; pointer-events: none; opacity: .03; }
-  .bench:not([data-flat]) .tip { display: block; position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; background: var(--paper); color: #2a1a0e; padding: 5px 11px; border-radius: 5px; font-weight: 600; font-size: 15px; opacity: 0; transition: opacity .12s; max-width: 260px; }
+/* .js is set in app/layout.tsx. Not @media (scripting): Safari before 17 ignores it. */
+:where(.js) .bench:not([data-flat]) { position: fixed; inset: 0; overflow: hidden; }
+:where(.js) .bench:not([data-flat]) .stage { position: fixed; inset: 0; opacity: 0; transition: opacity .5s; }
+:where(.js) .bench[data-ready] .stage { opacity: 1; }
+:where(.js) .stage canvas { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+:where(.js) .bench:not([data-flat]) .shade { display: block; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 45% 55%, transparent 55%, #0a0604b0 100%); }
+:where(.js) .bench:not([data-flat]) .grain { display: block; position: fixed; inset: 0; pointer-events: none; opacity: .03; }
+:where(.js) .bench:not([data-flat]) .tip { display: block; position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; background: var(--paper); color: #2a1a0e; padding: 5px 11px; border-radius: 5px; font-weight: 600; font-size: 15px; opacity: 0; transition: opacity .12s; max-width: 260px; }
 
-  .bench:not([data-flat]) .masthead { position: fixed; left: 0; top: 0; pointer-events: none; }
-  .ctl { position: fixed; right: clamp(12px, 3vw, 40px); top: clamp(12px, 2.6vh, 28px); display: flex; gap: 4px; background: #1d130dd9; border-radius: 10px; padding: 4px; }
-  .ctl button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 7px; background: none; cursor: pointer; font-weight: 500; }
-  .ctl button:hover { background: #4a3221; }
-  .masthead, .ctl { transition: opacity .3s, visibility .3s; }
-  .bench[data-zoomed] :is(.masthead, .ctl) { opacity: 0; visibility: hidden; }
+:where(.js) .bench:not([data-flat]) .masthead { position: fixed; left: 0; top: 0; pointer-events: none; }
+:where(.js) .ctl { position: fixed; right: clamp(12px, 3vw, 40px); top: clamp(12px, 2.6vh, 28px); display: flex; gap: 4px; background: #1d130dd9; border-radius: 10px; padding: 4px; }
+:where(.js) .ctl button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 7px; background: none; cursor: pointer; font-weight: 500; }
+:where(.js) .ctl button:hover { background: #4a3221; }
+:where(.js) .masthead, :where(.js) .ctl { transition: opacity .3s, visibility .3s; }
+:where(.js) .bench[data-zoomed] :is(.masthead, .ctl) { opacity: 0; visibility: hidden; }
 
-  /* while the 3D loads: name, sheet buttons and links */
-  .bench:not([data-flat]) .menu { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 16px; gap: 28px; }
+/* while the 3D loads: name, sheet buttons and links */
+:where(.js) .bench:not([data-flat]) .menu { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 16px; gap: 28px; }
 
-  /* once it has: the sheet buttons are for keyboard and screen readers, shown on focus */
-  .bench[data-ready] .menu { display: contents; }
-  .bench[data-ready] .menu nav :is(a, button) { position: fixed; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .bench[data-ready] .menu nav :is(a, button):focus-visible { width: auto; height: auto; padding: 0 16px; clip-path: none; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
-  /* and the links sit invisibly over their tools */
-  .bench[data-ready] .links { display: contents; }
-  .bench[data-ready] .links a { position: fixed; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; }
-  .bench[data-ready] .links span { display: none; }
+/* once it has: the sheet buttons are for keyboard and screen readers, shown on focus */
+:where(.js) .bench[data-ready] .menu { display: contents; }
+:where(.js) .bench[data-ready] .menu nav :is(a, button) { position: fixed; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+:where(.js) .bench[data-ready] .menu nav :is(a, button):focus-visible { width: auto; height: auto; padding: 0 16px; clip-path: none; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
+/* and the links sit invisibly over their tools */
+:where(.js) .bench[data-ready] .links { display: contents; }
+:where(.js) .bench[data-ready] .links a { position: fixed; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; }
+:where(.js) .bench[data-ready] .links span { display: none; }
 
-  .bench:not([data-flat]) .sheet { position: fixed; z-index: 4; inset: clamp(10px, 3.5vh, 36px) clamp(10px, 4vw, 64px); max-width: none; margin: 0; overflow: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
-  .bench:not([data-flat]) .sheet.on,
-  .bench:not([data-flat]):not([data-hydrated]) .sheet:target { opacity: 1; visibility: visible; transition: opacity .35s; }
-  .bench:not([data-flat]) .top { display: flex; }
+:where(.js) .bench:not([data-flat]) .sheet { position: fixed; z-index: 4; inset: clamp(10px, 3.5vh, 36px) clamp(10px, 4vw, 64px); max-width: none; margin: 0; overflow: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+:where(.js) .bench:not([data-flat]) .sheet.on,
+:where(.js) .bench:not([data-flat]):not([data-hydrated]) .sheet:target { opacity: 1; visibility: visible; transition: opacity .35s; }
+:where(.js) .bench:not([data-flat]) .top { display: flex; }
 
-  .bench:not([data-flat]) .travel { position: fixed; z-index: 4; inset: 0 0 0 auto; width: min(50vw, 680px); max-width: none; margin: 0; padding: clamp(16px, 4vh, 44px) clamp(16px, 3vw, 44px) 32px clamp(60px, 7vw, 110px); overflow: auto; overscroll-behavior: contain; background: linear-gradient(90deg, transparent, #0d0a08d9 22%, #0d0a08f2); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
-  .bench:not([data-flat]) .travel.on,
-  .bench:not([data-flat]):not([data-hydrated]) .travel:target { opacity: 1; visibility: visible; transition: opacity .4s; }
-  .bench:not([data-flat]) .travel .back { display: inline-block; }
-  .bench[data-ready] .pins { display: block; position: fixed; inset: 0; pointer-events: none; }
-  .pins button { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; cursor: pointer; }
-  .pins button::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8d78, #a81f16 60%, #5e0d09); box-shadow: 0 3px 5px #000a; }
-  .pins button[aria-pressed="true"]::before { inset: 4px; }
-  .pins button[aria-pressed="true"], .pins button:hover, .pins button:focus-visible { z-index: 1; }
-  .pins span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 0 9px; border-radius: 4px; background: #f1ece1; color: #22160c; font-size: 14px; line-height: 26px; font-weight: 600; white-space: nowrap; opacity: 0; }
-  .pins .dn span { bottom: auto; top: 100%; }
-  .pins [aria-pressed="true"] span, .pins button:hover span, .pins button:focus-visible span { opacity: 1; }
-}
+:where(.js) .bench:not([data-flat]) .travel { position: fixed; z-index: 4; inset: 0 0 0 auto; width: min(50vw, 680px); max-width: none; margin: 0; padding: clamp(16px, 4vh, 44px) clamp(16px, 3vw, 44px) 32px clamp(60px, 7vw, 110px); overflow: auto; overscroll-behavior: contain; background: linear-gradient(90deg, transparent, #0d0a08d9 22%, #0d0a08f2); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+:where(.js) .bench:not([data-flat]) .travel.on,
+:where(.js) .bench:not([data-flat]):not([data-hydrated]) .travel:target { opacity: 1; visibility: visible; transition: opacity .4s; }
+:where(.js) .bench:not([data-flat]) .travel .back { display: inline-block; }
+:where(.js) .bench[data-ready] .pins { display: block; position: fixed; inset: 0; pointer-events: none; }
+:where(.js) .pins button { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; cursor: pointer; }
+:where(.js) .pins button::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8d78, #a81f16 60%, #5e0d09); box-shadow: 0 3px 5px #000a; }
+:where(.js) .pins button[aria-pressed="true"]::before { inset: 4px; }
+:where(.js) .pins button[aria-pressed="true"], :where(.js) .pins button:hover, :where(.js) .pins button:focus-visible { z-index: 1; }
+:where(.js) .pins span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 0 9px; border-radius: 4px; background: #f1ece1; color: #22160c; font-size: 14px; line-height: 26px; font-weight: 600; white-space: nowrap; opacity: 0; }
+:where(.js) .pins .dn span { bottom: auto; top: 100%; }
+:where(.js) .pins [aria-pressed="true"] span, :where(.js) .pins button:hover span, :where(.js) .pins button:focus-visible span { opacity: 1; }
 
 /* no globe on the flat page to drag or pin */
 .bench[data-flat] .hint { display: none; }

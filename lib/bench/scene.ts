@@ -40,6 +40,8 @@ export interface Bench {
   setCovered(covered: boolean): void;
   toggleLamp(): void;
   setPlaying(playing: boolean): void;
+  /** The player is open: clicking the turntable now closes it. */
+  setRecordOpen(open: boolean): void;
   /** Lift an object while its keyboard button has focus. */
   highlight(target: SheetId | "travel" | "deck" | null): void;
   aimAt(lat: number, lon: number): void;
@@ -94,6 +96,9 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
   let view: View = null;
   let covered = false;
   let playing = false;
+  let recordOpen = false;
+  // the canvas was cleared and needs a frame, even behind a sheet
+  let stale = false;
   let lit = false;
   let touched = false;
   let lampLevel = 0;
@@ -174,6 +179,7 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     // lighter on phones
     R.setPixelRatio(Math.min(devicePixelRatio, tall ? 1.5 : 2));
     R.setSize(w, h, false);
+    stale = true;
     const shadow = tall ? 1024 : 2048;
     if (room.spot.shadow.mapSize.x !== shadow) {
       room.spot.shadow.mapSize.set(shadow, shadow);
@@ -212,7 +218,7 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     return o;
   };
   const label = (g: T.Object3D) =>
-    g === lamp.lamp ? (lit ? tips.lampOff : tips.lampOn) : g === deck.deck ? (playing ? ui.stopRecord : ui.playRecord) : g.userData.label;
+    g === lamp.lamp ? (lit ? tips.lampOff : tips.lampOn) : g === deck.deck ? (recordOpen ? ui.stopRecord : ui.playRecord) : g.userData.label;
 
   on<PointerEvent>(canvas, "pointermove", (e) => {
     if (view) return;
@@ -293,7 +299,8 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     last = now;
     const e = 1 - Math.exp(-dt * 9);
     const t = now / 1000;
-    if (covered && !flightStart && frames >= 3) return;
+    if (covered && !flightStart && !stale && frames >= 3) return;
+    stale = false;
 
     /* lamp, with a flicker as it warms up */
     const wt = Math.max(0, now - warm);
@@ -462,6 +469,9 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     toggleLamp: () => setLamp(!lit),
     setPlaying(value) {
       playing = value;
+    },
+    setRecordOpen(value) {
+      recordOpen = value;
       if (hover === deck.deck && !view) tip(label(deck.deck), mx, my);
     },
     highlight(target) {

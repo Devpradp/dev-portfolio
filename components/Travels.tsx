@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { useBench } from "./bench-context";
 import { ui } from "@/content/bench";
 import { places, shortName, type Place } from "@/content/places";
@@ -53,6 +53,7 @@ export default function Travels({ hydrated, view, bench, pins, onPick }: Props) 
   const box = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const last = useRef(0);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   // leaving (with Back, say) closes the large photo too
   if (shot !== null && !active) setShot(null);
@@ -70,7 +71,10 @@ export default function Travels({ hydrated, view, bench, pins, onPick }: Props) 
     if (!el) return;
     if (shot !== null) {
       last.current = shot;
-      if (!el.open) el.showModal();
+      if (!el.open) {
+        el.showModal();
+        closeButton.current?.focus();
+      }
     } else if (el.open) {
       el.close();
       box.current?.querySelectorAll<HTMLElement>(".prints button")[last.current]?.focus();
@@ -80,6 +84,21 @@ export default function Travels({ hydrated, view, bench, pins, onPick }: Props) 
   const pick = (index: number) => {
     onPick();
     setChosen(index);
+  };
+  // pins sit on top of each other on small screens, so take the nearest to the pointer
+  const nearest = (e: MouseEvent, clicked: number) => {
+    if (!e.detail) return clicked; // from the keyboard
+    let best = clicked;
+    let distance = Infinity;
+    pins.current.forEach((pin, i) => {
+      const r = pin.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
+      if (d < distance && d <= r.width / 2 && getComputedStyle(pin).visibility !== "hidden") {
+        best = i;
+        distance = d;
+      }
+    });
+    return best;
   };
   const turn = (direction: 1 | -1) =>
     setShot((s) => (s === null ? s : (s + direction + place.photos.length) % place.photos.length));
@@ -129,7 +148,7 @@ export default function Travels({ hydrated, view, bench, pins, onPick }: Props) 
             className={p.labelBelow ? "dn" : undefined}
             aria-label={p.name}
             aria-pressed={i === chosen}
-            onClick={() => pick(i)}
+            onClick={(e) => pick(nearest(e, i))}
           >
             <span>{shortName(p)}</span>
           </button>
@@ -193,7 +212,7 @@ export default function Travels({ hydrated, view, bench, pins, onPick }: Props) 
               <button type="button" className="pill" onClick={() => turn(-1)}>
                 {ui.previous}
               </button>
-              <button type="button" className="pill" autoFocus onClick={() => setShot(null)}>
+              <button ref={closeButton} type="button" className="pill" onClick={() => setShot(null)}>
                 {ui.close}
               </button>
               <button type="button" className="pill" onClick={() => turn(1)}>
