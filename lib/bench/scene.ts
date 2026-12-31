@@ -456,7 +456,9 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
         camera.quaternion.copy(aim.q);
       }
     },
-    setCovered: (value) => (covered = value),
+    setCovered(value) {
+      covered = value;
+    },
     toggleLamp: () => setLamp(!lit),
     setPlaying(value) {
       playing = value;
