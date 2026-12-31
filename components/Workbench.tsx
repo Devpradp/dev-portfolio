@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { BenchContext } from "./bench-context";
+import Travels from "./Travels";
 import { useView } from "./useView";
 import type { StageProps } from "./BenchStage";
 import { createSound } from "@/lib/bench/sound";
@@ -216,6 +217,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
         <div className="tip" ref={tip} role="status" />
 
         {children}
+        <Travels hydrated={hydrated} view={view} bench={bench} pins={pins} onPick={() => sound.fx("clink")} />
       </main>
     </BenchContext.Provider>
   );
