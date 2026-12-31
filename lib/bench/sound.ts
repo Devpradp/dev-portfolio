@@ -4,13 +4,14 @@ export type Fx = "zip" | "paper" | "clink" | "switch" | "duck";
 export function createSound() {
   let ac: AudioContext | undefined;
   let out: GainNode | undefined;
-  let on = false;
+  let on = true;
 
   const audio = () => {
     if (!ac) {
       const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ac = new Ctor();
       out = ac.createGain();
+      out.gain.value = on ? 1 : 0;
       out.connect(ac.destination);
     }
     ac.resume().catch(() => {});
@@ -51,6 +52,10 @@ export function createSound() {
   };
 
   return {
+    /** Call from any click, tap or key press: browsers keep audio silent until one. */
+    unlock() {
+      if (on) audio();
+    },
     /** Must be called from a click, or the browser keeps audio suspended. */
     setOn(value: boolean) {
       on = value;
@@ -74,7 +79,6 @@ export function createSound() {
     dispose() {
       ac?.close().catch(() => {});
       ac = undefined;
-      on = false;
     },
   };
 }

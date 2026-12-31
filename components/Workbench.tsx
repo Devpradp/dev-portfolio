@@ -35,12 +35,19 @@ export default function Workbench({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [bench, setBench] = useState<Bench | null>(null);
   const [lit, setLit] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [revealed, setRevealed] = useState<View>(null);
   const shown = !flat && revealed === view ? view : null;
 
   const [sound] = useState(createSound);
   useEffect(() => () => sound.dispose(), [sound]);
+  // sound starts on, but can only begin once the visitor has touched the page
+  useEffect(() => {
+    // pointerup as well: a finger going down doesn't count, lifting it does
+    const events = ["pointerdown", "pointerup", "keydown"] as const;
+    events.forEach((type) => window.addEventListener(type, sound.unlock, true));
+    return () => events.forEach((type) => window.removeEventListener(type, sound.unlock, true));
+  }, [sound]);
 
   const grain = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
