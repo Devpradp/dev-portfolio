@@ -1,3 +1,9 @@
+/** Company names drawn on the Experience blueprint, oldest first. */
+export const jobShortNames = ["Kapsch", "UB", "OneAuris"];
+
+/** The maker's labels painted on two of the objects. */
+export const labels = { tapeLength: "5 m", projector: "LovaSlide" };
+
 /** Every word on the bench itself: buttons, tooltips and tags. */
 export const ui = {
   lampOn: "Lamp on",
