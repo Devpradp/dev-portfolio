@@ -188,7 +188,7 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     }
     camera.aspect = a;
     camera.updateProjectionMatrix();
-    arrange(world, tall);
+    arrange(world, tall, a);
     power = tall ? 310 : 215;
     const rest = homeView(tall, a);
     home.position.copy(rest.position);
@@ -369,6 +369,7 @@ export async function createBench(options: BenchOptions, signal: AbortSignal): P
     props.cam.lookAt(gaze.x, 0.55, Math.max(gaze.z, props.eye.position.z + 0.35));
     props.led.visible = calm || t % 1.4 < 0.9;
     props.slideMaterial.opacity += ((hover === props.projector ? 0.85 : 0) - props.slideMaterial.opacity) * e;
+    props.beamMaterial.opacity = props.slideMaterial.opacity * 0.22;
     hop = Math.max(0, hop - dt * 2.6);
     props.duck.position.y = Math.sin(hop * Math.PI) * 0.45;
     puff = Math.max(0, puff - dt * 0.5);

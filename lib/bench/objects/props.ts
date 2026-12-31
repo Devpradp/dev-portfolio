@@ -66,6 +66,16 @@ export function buildProps({ scene, mat, G, hit, ao }: Kit, actions: { projects:
   const slide = new T.Mesh(new T.PlaneGeometry(2.2, 1.29), slideMaterial);
   scene.add(slide);
   slide.renderOrder = 2;
+  /* the light between lens and wall; arrange() shapes it */
+  const beamGeometry = new T.BufferGeometry();
+  beamGeometry.setAttribute("position", new T.BufferAttribute(new Float32Array(8 * 3), 3));
+  // bright at the lens (first four corners), faint at the wall
+  beamGeometry.setAttribute("color", new T.Float32BufferAttribute([1, 1, 1, 1].flatMap(() => [1, 0.85, 0.6]).concat([1, 1, 1, 1].flatMap(() => [0.25, 0.21, 0.15])), 3));
+  beamGeometry.setIndex([0, 1, 2, 3].flatMap((i) => [i, (i + 1) % 4, i + 4, (i + 1) % 4, ((i + 1) % 4) + 4, i + 4]));
+  const beamMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, vertexColors: true });
+  const beam = new T.Mesh(beamGeometry, beamMaterial);
+  beam.frustumCulled = false;
+  scene.add(beam);
 
   /* the mug */
   const mug = hit(G(), "mug", tips.mug, actions.mug);
@@ -153,7 +163,7 @@ export function buildProps({ scene, mat, G, hit, ao }: Kit, actions: { projects:
   add(pencil, C(0.05, 0.05, 1.3, 6), Ph("#a8281a", 0.4, 0.4), 0, 0.05, 0, 0, 0, Math.PI / 2);
   add(pencil, new T.ConeGeometry(0.05, 0.16, 6), M("#e4c48f"), -0.73, 0.05, 0, 0, 0, Math.PI / 2);
 
-  return { eye, cam, led, projector, slide, slideMaterial, mug, duck, vise, ruler, pencil };
+  return { eye, cam, led, projector, slide, slideMaterial, beam, beamMaterial, mug, duck, vise, ruler, pencil };
 }
 
 /** Sawdust, shavings and screws. Built after the crate to keep the random sequence. */
