@@ -37,4 +37,5 @@ export const song = {
   id: "10RJKj63vLhQe10ZZWsbaf",
   title: "Margiela Split Toes",
   artists: "Westside Gunn, Mach-Hommy",
+  src: "/audio/margiela-split-toes.mp3",
 };
