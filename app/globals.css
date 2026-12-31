@@ -128,7 +128,7 @@ figcaption { font: 19px var(--hand); text-align: center; padding-top: 6px; }
 .ink .y { stroke: #ffe08a; stroke-width: 2; }
 .ink .f { stroke-width: 1.1; opacity: .6; }
 .ink .d { stroke-dasharray: 9 7; }
-.ink.go path:not(.d) { stroke-dasharray: 1; animation: ink .75s ease-out both; animation-delay: var(--t); }
+.ink.drawing path:not(.d) { stroke-dasharray: 1; animation: ink .75s ease-out both; animation-delay: var(--t); }
 @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @container (max-width: 700px) {
